@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Cardápio', 'cardapio', ~{::main})}">
+<body>
+<main>
+    <header class="topo"><h1>Cardápio</h1></header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <a class="botao" th:href="@{/cardapio/novo}">Novo produto</a>
+    <p class="vazio" th:if="${cardapio.isEmpty()}">O cardápio está vazio.</p>
+
+    <section th:each="grupo : ${cardapio}">
+        <h2 th:text="${grupo.key.rotulo}"></h2>
+        <ul class="lista">
+            <li th:each="p : ${grupo.value}">
+                <a class="linha" th:classappend="${p.disponivel} ? '' : 'indisponivel'" th:href="@{/cardapio/{id}(id=${p.id})}">
+                    <span class="linha-nome">
+                        <strong th:text="${p.nome}"></strong>
+                        <small th:unless="${p.disponivel}">Indisponível</small>
+                    </span>
+                    <span class="valor" th:text="${#numbers.formatCurrency(p.preco)}"></span>
+                </a>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

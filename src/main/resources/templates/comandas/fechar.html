@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Fechar conta', 'mesas', ~{::main})}">
+<body>
+<main>
+    <header class="topo">
+        <a class="voltar" th:href="@{/comandas/{id}(id=${comanda.id})}">[[${comanda.local}]] · [[${comanda.titulo}]]</a>
+        <h1>Fechar conta</h1>
+    </header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <form class="fechamento" method="post" th:action="@{/comandas/{id}/fechar(id=${comanda.id})}">
+        <input type="hidden" name="subtotalConferido" th:value="${comanda.subtotal.toPlainString()}">
+        <dl class="contas">
+            <div><dt>Subtotal</dt><dd th:text="${#numbers.formatCurrency(comanda.subtotal)}"></dd></div>
+        </dl>
+        <label class="opcao">
+            <input type="checkbox" name="cobrarServico" value="true" id="servico" checked>
+            <span>Taxa de serviço ([[${#numbers.formatDecimal(percentual, 1, 'NONE', 0, 'COMMA')}]]%)</span>
+            <span class="valor" th:text="${#numbers.formatCurrency(servico)}"></span>
+        </label>
+        <dl class="contas">
+            <div class="total"><dt>Total</dt>
+                <dd class="com-servico" th:text="${#numbers.formatCurrency(totalComServico)}"></dd>
+                <dd class="sem-servico" th:text="${#numbers.formatCurrency(comanda.subtotal)}"></dd>
+            </div>
+        </dl>
+
+        <fieldset>
+            <legend>Forma de pagamento</legend>
+            <div class="formas">
+                <label th:each="f : ${formas}">
+                    <input type="radio" name="formaPagamento" th:value="${f.name()}" required>
+                    <span th:text="${f.rotulo}"></span>
+                </label>
+            </div>
+        </fieldset>
+        <button class="botao">Confirmar pagamento</button>
+    </form>
+</main>
+</body>
+</html>

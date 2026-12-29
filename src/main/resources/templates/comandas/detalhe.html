@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina(${comanda.titulo}, 'mesas', ~{::main})}">
+<body>
+<main th:classappend="${comanda.aberta} ? 'com-rodape'">
+    <header class="topo">
+        <a class="voltar" th:href="@{${comanda.caminhoLocal}}" th:if="${comanda.aberta}" th:text="${comanda.local}"></a>
+        <a class="voltar" th:href="@{/}" th:unless="${comanda.aberta}">Mesas</a>
+        <h1 th:text="${comanda.titulo}">Comanda</h1>
+    </header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <p class="vazio" th:if="${comanda.itens.isEmpty()}">Nada lançado ainda.</p>
+
+    <ul class="lista" th:unless="${comanda.itens.isEmpty()}">
+        <li class="linha" th:each="i : ${comanda.itens}">
+            <span class="linha-nome">
+                <strong th:text="${i.nomeProduto}"></strong>
+                <small>[[${i.quantidade}]] × [[${#numbers.formatCurrency(i.precoUnitario)}]] = [[${#numbers.formatCurrency(i.total)}]]</small>
+            </span>
+            <span class="contador" th:if="${comanda.aberta}">
+                <form method="post" th:action="@{/comandas/{c}/itens/{i}/menos(c=${comanda.id},i=${i.id})}" data-parcial>
+                    <button th:id="'menos-' + ${i.id}" th:aria-label="'Retirar um ' + ${i.nomeProduto}">−</button>
+                </form>
+                <output th:text="${i.quantidade}"></output>
+                <form method="post" th:action="@{/comandas/{c}/itens/{i}/mais(c=${comanda.id},i=${i.id})}" data-parcial>
+                    <button th:id="'mais-' + ${i.id}" th:aria-label="'Mais um ' + ${i.nomeProduto}">+</button>
+                </form>
+            </span>
+        </li>
+    </ul>
+
+    <dl class="contas" th:unless="${comanda.aberta}">
+        <div><dt>Subtotal</dt><dd th:text="${#numbers.formatCurrency(comanda.subtotal)}"></dd></div>
+        <div><dt>Serviço</dt><dd th:text="${#numbers.formatCurrency(comanda.taxaServico)}"></dd></div>
+        <div class="total"><dt>Total</dt><dd th:text="${#numbers.formatCurrency(comanda.total)}"></dd></div>
+        <div><dt>Pagamento</dt><dd th:text="${comanda.formaPagamento.rotulo}"></dd></div>
+        <div><dt>Local</dt><dd th:text="${comanda.local}"></dd></div>
+        <div><dt>Fechada em</dt><dd th:text="${#temporals.format(comanda.fechadaEm, 'dd/MM/yyyy HH:mm')}"></dd></div>
+    </dl>
+
+    <a th:if="${comanda.aberta}" class="botao" th:classappend="${comanda.itens.isEmpty()} ? '' : 'secundario'"
+       th:href="@{/comandas/{id}/adicionar(id=${comanda.id})}">Adicionar itens</a>
+
+    <form th:if="${comanda.aberta and comanda.itens.isEmpty()}" method="post"
+          th:action="@{/comandas/{id}/descartar(id=${comanda.id})}">
+        <button class="botao discreto">Descartar comanda</button>
+    </form>
+
+    <div class="rodape" th:if="${comanda.aberta and !comanda.itens.isEmpty()}">
+        <span><small>Total</small><strong th:text="${#numbers.formatCurrency(comanda.subtotal)}"></strong></span>
+        <a class="botao" th:href="@{/comandas/{id}/fechar(id=${comanda.id})}">Fechar conta</a>
+    </div>
+</main>
+</body>
+</html>

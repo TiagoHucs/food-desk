@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina('Mesas', 'mesas', ~{::main})}">
+<body>
+<main>
+    <header class="topo"><h1>Mesas</h1></header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <a class="balcao" th:href="@{/balcao}">
+        <span>Balcão</span>
+        <span th:text="${balcao.isEmpty()} ? 'Sem comandas' : (${balcao.size()} + (${balcao.size()} == 1 ? ' comanda' : ' comandas'))"></span>
+    </a>
+
+    <ul class="salao">
+        <li th:each="m : ${mesas}">
+            <a class="mesa" th:classappend="${m.ocupada()} ? 'ocupada'" th:href="@{/mesas/{id}(id=${m.id()})}">
+                <span class="numero"><span class="so-leitor">Mesa </span>[[${m.numero()}]]</span>
+                <span th:unless="${m.ocupada()}" class="situacao">Livre</span>
+                <span th:if="${m.ocupada()}" class="situacao">
+                    <strong th:text="${#numbers.formatCurrency(m.total())}"></strong>
+                    <span th:text="'desde ' + ${#temporals.format(m.desde(), 'HH:mm')}"></span>
+                </span>
+            </a>
+        </li>
+    </ul>
+    <p th:if="${mesas.isEmpty()}" class="vazio">Nenhuma mesa cadastrada. Adicione a primeira para começar.</p>
+
+    <form method="post" th:action="@{/mesas}" data-parcial>
+        <button class="botao secundario" id="adicionar-mesa">Adicionar mesa</button>
+    </form>
+</main>
+</body>
+</html>

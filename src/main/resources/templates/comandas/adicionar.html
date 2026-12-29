@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Adicionar itens', 'mesas', ~{::main})}">
+<body>
+<main class="com-rodape">
+    <header class="topo">
+        <a class="voltar" th:href="@{/comandas/{id}(id=${comanda.id})}">[[${comanda.local}]] · [[${comanda.titulo}]]</a>
+        <h1>Adicionar itens</h1>
+    </header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <p class="vazio" th:if="${cardapio.isEmpty()}">
+        Não há produtos disponíveis. <a th:href="@{/cardapio/novo}">Cadastre um produto</a> para lançar na comanda.
+    </p>
+    <label class="so-leitor" for="busca">Buscar no cardápio</label>
+    <input th:unless="${cardapio.isEmpty()}" id="busca" type="search" placeholder="Buscar no cardápio" autocomplete="off">
+    <p class="vazio" id="sem-resultado" hidden>Nenhum produto com esse nome.</p>
+
+    <section th:each="grupo : ${cardapio}" data-grupo>
+        <h2 th:text="${grupo.key.rotulo}"></h2>
+        <ul class="lista">
+            <li th:each="p : ${grupo.value}" th:data-nome="${p.nome}">
+                <form method="post" th:action="@{/comandas/{id}/itens(id=${comanda.id})}" data-parcial>
+                    <input type="hidden" name="produtoId" th:value="${p.id}">
+                    <button class="linha" th:id="'produto-' + ${p.id}">
+                        <span class="linha-nome">
+                            <strong th:text="${p.nome}"></strong>
+                            <small th:text="${#numbers.formatCurrency(p.preco)}"></small>
+                        </span>
+                        <span class="lancado" th:if="${quantidades.containsKey(p.id)}"
+                              th:text="${quantidades.get(p.id)} + '×'"></span>
+                        <span class="mais" aria-hidden="true">+</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </section>
+
+    <div class="rodape">
+        <span><small th:text="${comanda.quantidadeItens} + (${comanda.quantidadeItens} == 1 ? ' item' : ' itens')"></small>
+            <strong th:text="${#numbers.formatCurrency(comanda.subtotal)}"></strong></span>
+        <a class="botao" th:href="@{/comandas/{id}(id=${comanda.id})}">Ver comanda</a>
+    </div>
+</main>
+</body>
+</html>

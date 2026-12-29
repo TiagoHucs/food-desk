@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina(${mesa != null ? 'Mesa ' + mesa.numero : 'Balcão'}, 'mesas', ~{::main})}">
+<body>
+<main th:with="local=${mesa != null ? 'Mesa ' + mesa.numero : 'Balcão'}">
+    <header class="topo">
+        <a class="voltar" th:href="@{/}">Mesas</a>
+        <h1 th:text="${local}">Mesa</h1>
+    </header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <ul class="lista" th:unless="${comandas.isEmpty()}">
+        <li th:each="c : ${comandas}">
+            <a class="linha" th:href="@{/comandas/{id}(id=${c.id})}">
+                <span class="linha-nome">
+                    <strong th:text="${c.titulo}"></strong>
+                    <small th:text="'Aberta às ' + ${#temporals.format(c.abertaEm, 'HH:mm')}"></small>
+                </span>
+                <span class="valor" th:text="${#numbers.formatCurrency(c.subtotal)}"></span>
+            </a>
+        </li>
+    </ul>
+
+    <form class="formulario" method="post" th:action="@{/comandas}">
+        <h2 th:text="${comandas.isEmpty()} ? 'Abrir comanda' : 'Abrir outra comanda'"></h2>
+        <input th:if="${mesa != null}" type="hidden" name="mesaId" th:value="${mesa.id}">
+        <label for="cliente">Nome do cliente <small>(opcional)</small></label>
+        <input id="cliente" name="cliente" maxlength="60" autocomplete="off" autocapitalize="words">
+        <button class="botao" th:classappend="${comandas.isEmpty()} ? '' : 'secundario'">Abrir comanda</button>
+    </form>
+
+    <form th:if="${mesa != null and comandas.isEmpty()}" method="post" th:action="@{/mesas/{id}/remover(id=${mesa.id})}">
+        <button class="botao discreto">Remover esta mesa</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Não encontrado', 'mesas', ~{::main})}">
+<body>
+<main>
+    <header class="topo"><h1>Não encontrado</h1></header>
+    <p class="vazio">Esta página não existe mais. A comanda ou mesa pode ter sido removida em outro celular.</p>
+    <a class="botao" th:href="@{/}">Ir para as mesas</a>
+</main>
+</body>
+</html>

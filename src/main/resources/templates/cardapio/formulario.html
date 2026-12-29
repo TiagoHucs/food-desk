@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina(${produtoId != null ? 'Editar produto' : 'Novo produto'}, 'cardapio', ~{::main})}">
+<body>
+<main>
+    <header class="topo">
+        <a class="voltar" th:href="@{/cardapio}">Cardápio</a>
+        <h1 th:text="${produtoId != null ? 'Editar produto' : 'Novo produto'}"></h1>
+    </header>
+
+    <form class="formulario" method="post" th:object="${form}" novalidate
+          th:action="${produtoId != null} ? @{/cardapio/{id}(id=${produtoId})} : @{/cardapio/novo}">
+        <label for="nome">Nome</label>
+        <input th:field="*{nome}" maxlength="80" autocomplete="off" aria-describedby="erro-nome">
+        <p class="campo-erro" id="erro-nome" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+
+        <label for="categoria">Categoria</label>
+        <select th:field="*{categoria}" aria-describedby="erro-categoria">
+            <option value="">Escolha</option>
+            <option th:each="c : ${categorias}" th:value="${c.name()}" th:text="${c.rotulo}"></option>
+        </select>
+        <p class="campo-erro" id="erro-categoria" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></p>
+
+        <label for="preco">Preço (R$)</label>
+        <input th:field="*{preco}" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-describedby="erro-preco">
+        <p class="campo-erro" id="erro-preco" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}"></p>
+
+        <label class="opcao">
+            <input type="checkbox" th:field="*{disponivel}">
+            <span>Disponível para pedidos</span>
+        </label>
+        <button class="botao">Salvar produto</button>
+    </form>
+</main>
+</body>
+</html>

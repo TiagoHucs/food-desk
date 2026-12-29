@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, aba, conteudo)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#12382e">
+    <title th:text="${titulo} + ' · FoodDesk'">FoodDesk</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/icone.svg}">
+    <link rel="stylesheet" th:href="@{/app.css}">
+    <script th:src="@{/app.js}" defer></script>
+</head>
+<body>
+<main th:replace="${conteudo}"></main>
+<nav class="abas" aria-label="Principal">
+    <a th:href="@{/}" th:attr="aria-current=${aba == 'mesas'} ? 'page'">Mesas</a>
+    <a th:href="@{/cardapio}" th:attr="aria-current=${aba == 'cardapio'} ? 'page'">Cardápio</a>
+</nav>
+</body>
+</html>

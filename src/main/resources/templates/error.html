@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Algo deu errado', 'mesas', ~{::main})}">
+<body>
+<main>
+    <header class="topo"><h1>Algo deu errado</h1></header>
+    <p class="vazio">Não foi possível concluir a operação. Volte às mesas e confira a comanda antes de tentar de novo.</p>
+    <a class="botao" th:href="@{/}">Ir para as mesas</a>
+</main>
+</body>
+</html>

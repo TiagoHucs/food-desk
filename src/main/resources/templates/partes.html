@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="mensagens" class="mensagens" role="status">
+    <p th:if="${aviso}" class="mensagem" th:text="${aviso}"></p>
+    <p th:if="${erro}" class="mensagem erro" th:text="${erro}"></p>
+</div>
+</body>
+</html>

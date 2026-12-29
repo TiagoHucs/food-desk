@@ -1,8 +1,6 @@
 package br.com.fooddesk.mesa;
 
 import br.com.fooddesk.comanda.ComandaService;
-import br.com.fooddesk.estabelecimento.EstabelecimentoLogado;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +20,7 @@ class MesaController {
     }
 
     @GetMapping("/")
-    String salao(@AuthenticationPrincipal EstabelecimentoLogado logado, Model model) {
-        model.addAttribute("estabelecimento", logado.getNome());
+    String salao(Model model) {
         model.addAttribute("mesas", mesas.salao());
         model.addAttribute("balcao", comandas.abertasNoBalcao());
         return "mesas/salao";

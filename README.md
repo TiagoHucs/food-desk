@@ -7,8 +7,9 @@ Gestão de bares e pequenos restaurantes direto na tela do celular.
 - **Login:** cada estabelecimento entra com nome e senha e só vê as próprias mesas, comandas e cardápio.
 - **Mesas:** mostra quais estão livres ou ocupadas, o total em aberto e desde quando. Permite adicionar e remover mesas.
 - **Comandas:** várias por mesa, ou no balcão. Lançamento de itens com um toque e busca no cardápio.
-- **Fechamento:** taxa de serviço opcional (10%) e forma de pagamento (Pix, crédito, débito ou dinheiro).
+- **Fechamento:** taxa de serviço opcional (10%), quando habilitada, e forma de pagamento (Pix, crédito, débito ou dinheiro).
 - **Cardápio:** cadastro e edição de produtos por categoria, com opção de marcar como indisponível.
+- **Configurações:** habilita ou desabilita a taxa de serviço do estabelecimento.
 
 Ainda não há relatórios de vendas, tela de cozinha nem controle de estoque.
 
@@ -65,7 +66,7 @@ Uma nova entidade com dados do estabelecimento precisa do mesmo campo, e consult
 src/main/java/br/com/fooddesk
 ├── cardapio/   produtos e categorias
 ├── comanda/    comandas, itens e pagamento
-├── estabelecimento/  login, cadastro e separação dos dados
+├── estabelecimento/  login, cadastro, configurações e separação dos dados
 ├── mesa/       salão
 └── comum/      erros e dados de exemplo
 src/main/resources

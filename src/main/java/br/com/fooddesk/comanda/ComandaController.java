@@ -76,6 +76,7 @@ class ComandaController {
         }
         BigDecimal servico = comandas.calcularServico(comanda);
         model.addAttribute("comanda", comanda);
+        model.addAttribute("servicoHabilitado", comandas.isServicoHabilitado());
         model.addAttribute("percentual", comandas.getPercentualServico());
         model.addAttribute("servico", servico);
         model.addAttribute("totalComServico", comanda.getSubtotal().add(servico));

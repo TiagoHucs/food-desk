@@ -61,13 +61,16 @@ button, a { touch-action: manipulation; }
 }
 
 .topo { padding: 1.25rem 0 1rem; }
-.com-conta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.com-conta form { display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--suave); }
-.com-conta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.com-conta button {
-    min-height: 2.75rem; padding: 0 1rem; background: none; color: var(--tinta);
+.conta {
+    display: flex; align-items: center; justify-content: flex-end; gap: .75rem;
+    padding: .5rem 1rem 0; color: var(--suave);
+}
+.conta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta button {
+    flex: none; min-height: 2.75rem; padding: 0 1rem; background: none; color: var(--tinta);
     border: 1px solid var(--suave); border-radius: .5rem; cursor: pointer;
 }
+.conta + main .topo { padding-top: .75rem; }
 .voltar {
     display: inline-flex; align-items: center; min-height: 2.75rem;
     margin-top: -.75rem; color: var(--suave); text-decoration: none; overflow-wrap: anywhere;
@@ -183,7 +186,7 @@ legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
     padding-bottom: var(--seguro); background: #12382e; color: #f3f8f4;
 }
 .abas a {
-    flex: 1; max-width: 17rem; height: var(--abas);
+    flex: 1 1 auto; max-width: 11.5rem; height: var(--abas); padding: 0 .25rem;
     display: flex; align-items: center; justify-content: center;
     text-decoration: none; border-top: 3px solid transparent;
 }

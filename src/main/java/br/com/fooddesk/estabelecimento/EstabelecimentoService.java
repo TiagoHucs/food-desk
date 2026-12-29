@@ -8,16 +8,20 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EstabelecimentoService implements UserDetailsService {
 
     private final EstabelecimentoRepository estabelecimentos;
     private final PasswordEncoder codificador;
+    private final SeparacaoDeDados separacao;
 
-    EstabelecimentoService(EstabelecimentoRepository estabelecimentos, PasswordEncoder codificador) {
+    EstabelecimentoService(EstabelecimentoRepository estabelecimentos, PasswordEncoder codificador,
+                           SeparacaoDeDados separacao) {
         this.estabelecimentos = estabelecimentos;
         this.codificador = codificador;
+        this.separacao = separacao;
     }
 
     @Override
@@ -37,6 +41,21 @@ public class EstabelecimentoService implements UserDetailsService {
         } catch (DataIntegrityViolationException e) {
             return false; // outro celular cadastrou o mesmo nome neste instante
         }
+    }
+
+    /** Lida sempre do banco: a mudança feita em um celular vale na hora para os outros. */
+    @Transactional(readOnly = true)
+    public boolean isTaxaServicoHabilitada() {
+        return logado().isTaxaServicoHabilitada();
+    }
+
+    @Transactional
+    public void habilitarTaxaServico(boolean habilitada) {
+        logado().setTaxaServicoHabilitada(habilitada);
+    }
+
+    private Estabelecimento logado() {
+        return estabelecimentos.findById(separacao.resolveCurrentTenantIdentifier()).orElseThrow();
     }
 
     /** Executa fora de uma requisição (na inicialização, por exemplo) com os dados de um estabelecimento. */

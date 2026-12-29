@@ -22,6 +22,8 @@ public class Estabelecimento {
 
     private String senhaHash;
 
+    private boolean taxaServicoHabilitada = true;
+
     protected Estabelecimento() {
     }
 
@@ -53,5 +55,13 @@ public class Estabelecimento {
 
     String getSenhaHash() {
         return senhaHash;
+    }
+
+    boolean isTaxaServicoHabilitada() {
+        return taxaServicoHabilitada;
+    }
+
+    void setTaxaServicoHabilitada(boolean taxaServicoHabilitada) {
+        this.taxaServicoHabilitada = taxaServicoHabilitada;
     }
 }

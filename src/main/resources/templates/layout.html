@@ -10,10 +10,15 @@
     <script th:src="@{/app.js}" defer></script>
 </head>
 <body>
+<form th:if="${aba != null and estabelecimento != null}" class="conta" method="post" th:action="@{/sair}">
+    <span th:text="${estabelecimento}"></span>
+    <button>Sair</button>
+</form>
 <main th:replace="${conteudo}"></main>
 <nav th:if="${aba != null}" class="abas" aria-label="Principal">
     <a th:href="@{/}" th:attr="aria-current=${aba == 'mesas'} ? 'page'">Mesas</a>
     <a th:href="@{/cardapio}" th:attr="aria-current=${aba == 'cardapio'} ? 'page'">Cardápio</a>
+    <a th:href="@{/configuracoes}" th:attr="aria-current=${aba == 'configuracoes'} ? 'page'">Configurações</a>
 </nav>
 </body>
 </html>

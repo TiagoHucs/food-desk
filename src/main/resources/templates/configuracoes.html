@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Configurações', 'configuracoes', ~{::main})}">
+<body>
+<main>
+    <header class="topo"><h1>Configurações</h1></header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <form class="formulario" method="post" th:action="@{/configuracoes}">
+        <label class="opcao">
+            <input type="checkbox" name="taxaServicoHabilitada" value="true" th:checked="${taxaServicoHabilitada}"
+                   aria-describedby="ajuda-servico">
+            <span>Taxa de serviço ([[${#numbers.formatDecimal(percentual, 1, 'NONE', 0, 'COMMA')}]]%)</span>
+        </label>
+        <p id="ajuda-servico"><small>Habilitada, a taxa é sugerida ao fechar a conta e pode ser retirada
+            em cada comanda. Desabilitada, ela não aparece no fechamento.</small></p>
+        <button class="botao">Salvar configurações</button>
+    </form>
+</main>
+</body>
+</html>

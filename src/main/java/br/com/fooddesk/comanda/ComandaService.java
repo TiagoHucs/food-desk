@@ -4,6 +4,7 @@ import br.com.fooddesk.cardapio.CardapioService;
 import br.com.fooddesk.cardapio.Produto;
 import br.com.fooddesk.comum.NaoEncontradoException;
 import br.com.fooddesk.comum.RegraException;
+import br.com.fooddesk.estabelecimento.EstabelecimentoService;
 import br.com.fooddesk.mesa.Mesa;
 import br.com.fooddesk.mesa.MesaRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,13 +24,16 @@ public class ComandaService {
     private final ComandaRepository comandas;
     private final MesaRepository mesas;
     private final CardapioService cardapio;
+    private final EstabelecimentoService estabelecimentos;
     private final BigDecimal percentualServico;
 
     ComandaService(ComandaRepository comandas, MesaRepository mesas, CardapioService cardapio,
+                   EstabelecimentoService estabelecimentos,
                    @Value("${fooddesk.taxa-servico}") BigDecimal percentualServico) {
         this.comandas = comandas;
         this.mesas = mesas;
         this.cardapio = cardapio;
+        this.estabelecimentos = estabelecimentos;
         this.percentualServico = percentualServico;
     }
 
@@ -48,6 +52,10 @@ public class ComandaService {
 
     public BigDecimal calcularServico(Comanda comanda) {
         return comanda.getSubtotal().multiply(percentualServico).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    }
+
+    public boolean isServicoHabilitado() {
+        return estabelecimentos.isTaxaServicoHabilitada();
     }
 
     public BigDecimal getPercentualServico() {
@@ -96,6 +104,10 @@ public class ComandaService {
         }
         if (comanda.getSubtotal().compareTo(subtotalConferido) != 0) {
             throw new RegraException("A comanda mudou enquanto você fechava. Confira o novo total.",
+                    "/comandas/" + id + "/fechar");
+        }
+        if (cobrarServico && !isServicoHabilitado()) {
+            throw new RegraException("A taxa de serviço foi desabilitada enquanto você fechava. Confira o novo total.",
                     "/comandas/" + id + "/fechar");
         }
         comanda.fechar(formaPagamento, cobrarServico ? calcularServico(comanda) : BigDecimal.ZERO.setScale(2));

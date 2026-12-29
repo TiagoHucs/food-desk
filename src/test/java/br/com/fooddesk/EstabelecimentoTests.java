@@ -60,6 +60,7 @@ class EstabelecimentoTests {
                 comandas.deleteAll();
                 mesas.deleteAll();
                 produtos.deleteAll();
+                estabelecimentos.habilitarTaxaServico(true);
             });
         }
         estabelecimentos.executarComo("teste", () -> {
@@ -77,7 +78,7 @@ class EstabelecimentoTests {
 
     @Test
     void semLoginTudoLevaATelaDeEntrada() throws Exception {
-        for (String url : List.of("/", "/balcao", "/cardapio", "/mesas/" + mesa, "/comandas/" + comanda)) {
+        for (String url : List.of("/", "/balcao", "/cardapio", "/configuracoes", "/mesas/" + mesa, "/comandas/" + comanda)) {
             mvc.perform(get(url)).andExpect(redirectedUrl("/entrar"));
         }
         mvc.perform(post("/mesas")).andExpect(redirectedUrl("/entrar"));
@@ -165,6 +166,43 @@ class EstabelecimentoTests {
     void cadaEstabelecimentoTemASuaMesaUm() {
         estabelecimentos.executarComo(OUTRO, () -> assertThat(mesaService.adicionar().getNumero()).isEqualTo(1));
         assertThat(quantasMesas("teste")).isEqualTo(1);
+    }
+
+    @Test
+    void todasAsTelasMostramONomeEOBotaoSair() throws Exception {
+        var ze = user(estabelecimentos.loadUserByUsername(OUTRO));
+        for (String url : List.of("/", "/balcao", "/cardapio", "/configuracoes")) {
+            mvc.perform(get(url).with(ze)).andExpect(content().string(containsString(OUTRO)))
+                    .andExpect(content().string(containsString("Sair")));
+        }
+    }
+
+    @Test
+    void taxaDeServicoDesabilitadaSomeDoFechamentoSoDesteEstabelecimento() throws Exception {
+        var teste = user(estabelecimentos.loadUserByUsername("teste"));
+        mvc.perform(get("/comandas/{id}/fechar", comanda).with(teste))
+                .andExpect(content().string(containsString("Taxa de serviço")));
+
+        mvc.perform(post("/configuracoes").with(teste)).andExpect(redirectedUrl("/configuracoes"));
+        mvc.perform(get("/configuracoes").with(teste)).andExpect(content().string(not(containsString("checked"))));
+        mvc.perform(get("/comandas/{id}/fechar", comanda).with(teste))
+                .andExpect(content().string(not(containsString("Taxa de serviço"))))
+                .andExpect(content().string(not(containsString("15,40"))));
+        estabelecimentos.executarComo(OUTRO,
+                () -> assertThat(estabelecimentos.isTaxaServicoHabilitada()).isTrue());
+
+        // Outro celular ainda estava com a tela antiga, com a taxa marcada.
+        mvc.perform(post("/comandas/{id}/fechar", comanda).with(teste).param("formaPagamento", "PIX")
+                        .param("cobrarServico", "true").param("subtotalConferido", "14.00"))
+                .andExpect(redirectedUrl("/comandas/" + comanda + "/fechar"));
+        mvc.perform(post("/comandas/{id}/fechar", comanda).with(teste).param("formaPagamento", "PIX")
+                        .param("subtotalConferido", "14.00"))
+                .andExpect(redirectedUrl("/comandas/" + comanda));
+        estabelecimentos.executarComo("teste",
+                () -> assertThat(comandaService.buscar(comanda).getTotal()).isEqualByComparingTo("14.00"));
+
+        mvc.perform(post("/configuracoes").with(teste).param("taxaServicoHabilitada", "true"));
+        mvc.perform(get("/configuracoes").with(teste)).andExpect(content().string(containsString("checked")));
     }
 
     private long quantasMesas(String nome) {

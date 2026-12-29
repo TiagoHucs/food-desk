@@ -17,7 +17,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.security.concurrent.DelegatingSecurityContextCallable;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.test.context.TestSecurityContextHolder;
+import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.math.BigDecimal;
 import java.util.concurrent.Callable;
@@ -28,8 +36,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -38,6 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@WithUserDetails("teste")
 class FluxoComandaTests {
 
     @Autowired MockMvc mvc;
@@ -59,21 +68,32 @@ class FluxoComandaTests {
         chopp = produtos.save(new Produto("Chopp", Categoria.CERVEJAS, new BigDecimal("9.95"), true));
     }
 
+    /** A requisição limpa o login da thread ao terminar; devolve, para o teste seguir chamando os serviços. */
+    private ResultActions executar(RequestBuilder requisicao) throws Exception {
+        ResultActions resultado = mvc.perform(requisicao);
+        SecurityContextHolder.setContext(TestSecurityContextHolder.getContext());
+        return resultado;
+    }
+
+    private static MockHttpServletRequestBuilder post(String url, Object... variaveis) {
+        return MockMvcRequestBuilders.post(url, variaveis).with(csrf());
+    }
+
     @Test
     void atendeDaAberturaAoPagamento() throws Exception {
-        mvc.perform(post("/comandas").param("mesaId", mesa.getId().toString()).param("cliente", " Ana "))
+        executar(post("/comandas").param("mesaId", mesa.getId().toString()).param("cliente", " Ana "))
                 .andExpect(status().is3xxRedirection());
         Long id = comandas.abertas().get(0).getId();
 
         for (int i = 0; i < 3; i++) {
-            mvc.perform(post("/comandas/{id}/itens", id).param("produtoId", chopp.getId().toString()))
+            executar(post("/comandas/{id}/itens", id).param("produtoId", chopp.getId().toString()))
                     .andExpect(redirectedUrl("/comandas/" + id + "/adicionar"));
         }
-        mvc.perform(get("/")).andExpect(content().string(containsString("29,85")));
-        mvc.perform(get("/comandas/{id}/adicionar", id)).andExpect(content().string(containsString("3×")));
-        mvc.perform(get("/comandas/{id}/fechar", id)).andExpect(content().string(containsString("32,84")));
+        executar(get("/")).andExpect(content().string(containsString("29,85")));
+        executar(get("/comandas/{id}/adicionar", id)).andExpect(content().string(containsString("3×")));
+        executar(get("/comandas/{id}/fechar", id)).andExpect(content().string(containsString("32,84")));
 
-        mvc.perform(post("/comandas/{id}/fechar", id).param("formaPagamento", "PIX")
+        executar(post("/comandas/{id}/fechar", id).param("formaPagamento", "PIX")
                         .param("cobrarServico", "true").param("subtotalConferido", "29.85"))
                 .andExpect(redirectedUrl("/comandas/" + id));
 
@@ -81,8 +101,8 @@ class FluxoComandaTests {
         assertThat(fechada.isAberta()).isFalse();
         assertThat(fechada.getTaxaServico()).isEqualByComparingTo("2.99");
         assertThat(fechada.getTotal()).isEqualByComparingTo("32.84");
-        mvc.perform(get("/comandas/{id}", id)).andExpect(content().string(containsString("Pix")));
-        mvc.perform(get("/")).andExpect(content().string(containsString("Livre")));
+        executar(get("/comandas/{id}", id)).andExpect(content().string(containsString("Pix")));
+        executar(get("/")).andExpect(content().string(containsString("Livre")));
         assertThatThrownBy(() -> comandaService.adicionar(id, chopp.getId())).isInstanceOf(RegraException.class);
     }
 
@@ -105,7 +125,7 @@ class FluxoComandaTests {
         comandaService.adicionar(id, chopp.getId());
         comandaService.adicionar(id, chopp.getId());
 
-        mvc.perform(post("/comandas/{id}/fechar", id).param("formaPagamento", "PIX").param("subtotalConferido", "9.95"))
+        executar(post("/comandas/{id}/fechar", id).param("formaPagamento", "PIX").param("subtotalConferido", "9.95"))
                 .andExpect(redirectedUrl("/comandas/" + id + "/fechar"))
                 .andExpect(flash().attributeExists("erro"));
         assertThat(comandaService.buscar(id).isAberta()).isTrue();
@@ -120,7 +140,7 @@ class FluxoComandaTests {
                 comandaService.adicionar(id, chopp.getId());
                 return null;
             };
-            for (var resultado : executor.invokeAll(IntStream.range(0, 20).mapToObj(i -> lancar).toList())) {
+            for (var resultado : executor.invokeAll(IntStream.range(0, 20).mapToObj(i -> new DelegatingSecurityContextCallable<>(lancar)).toList())) {
                 resultado.get();
             }
         } finally {
@@ -139,8 +159,8 @@ class FluxoComandaTests {
         assertThatThrownBy(() -> comandaService.fechar(id, FormaPagamento.PIX, false, BigDecimal.ZERO))
                 .isInstanceOf(RegraException.class);
 
-        mvc.perform(post("/comandas/{id}/descartar", id)).andExpect(redirectedUrl("/mesas/" + mesa.getId()));
-        mvc.perform(get("/comandas/{id}", id)).andExpect(status().isNotFound());
+        executar(post("/comandas/{id}/descartar", id)).andExpect(redirectedUrl("/mesas/" + mesa.getId()));
+        executar(get("/comandas/{id}", id)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -160,14 +180,14 @@ class FluxoComandaTests {
 
     @Test
     void cadastroAceitaVirgulaOuPontoERecusaPrecoInvalido() throws Exception {
-        mvc.perform(post("/cardapio/novo").param("nome", "Suco").param("categoria", "SEM_ALCOOL").param("preco", "12,5"))
+        executar(post("/cardapio/novo").param("nome", "Suco").param("categoria", "SEM_ALCOOL").param("preco", "12,5"))
                 .andExpect(redirectedUrl("/cardapio"));
-        mvc.perform(post("/cardapio/novo").param("nome", "Torta").param("categoria", "SOBREMESAS").param("preco", "12.50"))
+        executar(post("/cardapio/novo").param("nome", "Torta").param("categoria", "SOBREMESAS").param("preco", "12.50"))
                 .andExpect(redirectedUrl("/cardapio"));
         assertThat(produtos.findAll()).filteredOn(p -> !p.getNome().equals("Chopp"))
                 .allSatisfy(p -> assertThat(p.getPreco()).isEqualByComparingTo("12.50"));
 
-        mvc.perform(post("/cardapio/novo").param("nome", "").param("categoria", "").param("preco", "abc"))
+        executar(post("/cardapio/novo").param("nome", "").param("categoria", "").param("preco", "abc"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Informe o preço no formato 12,50.")))
                 .andExpect(content().string(containsString("Escolha uma categoria.")));
@@ -176,11 +196,11 @@ class FluxoComandaTests {
     @Test
     void produtoIndisponivelSaiDosPedidos() throws Exception {
         Long id = comandaService.abrir(null, null);
-        mvc.perform(post("/cardapio/{id}", chopp.getId()).param("nome", "Chopp").param("categoria", "CERVEJAS")
+        executar(post("/cardapio/{id}", chopp.getId()).param("nome", "Chopp").param("categoria", "CERVEJAS")
                 .param("preco", "9,95").param("_disponivel", "on")).andExpect(redirectedUrl("/cardapio"));
 
-        mvc.perform(get("/comandas/{id}/adicionar", id)).andExpect(content().string(not(containsString("Chopp"))));
-        mvc.perform(get("/cardapio")).andExpect(content().string(containsString("Indisponível")));
+        executar(get("/comandas/{id}/adicionar", id)).andExpect(content().string(not(containsString("Chopp"))));
+        executar(get("/cardapio")).andExpect(content().string(containsString("Indisponível")));
         assertThatThrownBy(() -> comandaService.adicionar(id, chopp.getId())).isInstanceOf(RegraException.class);
     }
 }

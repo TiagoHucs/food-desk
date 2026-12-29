@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Entrar', null, ~{::main})}">
+<body>
+<main>
+    <header class="topo"><h1>FoodDesk</h1></header>
+    <div th:replace="~{partes :: mensagens}"></div>
+
+    <form class="formulario" method="post" th:action="@{/entrar}">
+        <label for="estabelecimento">Estabelecimento</label>
+        <input id="estabelecimento" name="estabelecimento" required maxlength="60"
+               autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" required autocomplete="current-password">
+        <button class="botao">Entrar</button>
+    </form>
+    <a class="botao secundario" th:href="@{/cadastro}">Cadastrar estabelecimento</a>
+</main>
+</body>
+</html>

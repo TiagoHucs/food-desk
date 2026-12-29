@@ -61,6 +61,13 @@ button, a { touch-action: manipulation; }
 }
 
 .topo { padding: 1.25rem 0 1rem; }
+.com-conta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.com-conta form { display: flex; align-items: center; gap: .75rem; min-width: 0; color: var(--suave); }
+.com-conta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.com-conta button {
+    min-height: 2.75rem; padding: 0 1rem; background: none; color: var(--tinta);
+    border: 1px solid var(--suave); border-radius: .5rem; cursor: pointer;
+}
 .voltar {
     display: inline-flex; align-items: center; min-height: 2.75rem;
     margin-top: -.75rem; color: var(--suave); text-decoration: none; overflow-wrap: anywhere;
@@ -134,6 +141,7 @@ button.linha:active { background: var(--fundo); }
 .formulario { display: flex; flex-direction: column; }
 .formulario > label:not(.opcao) { margin: .75rem 0 .3rem; font-weight: 600; }
 .formulario .botao { margin-top: 1rem; }
+.formulario + .botao { margin-top: .75rem; }
 input:not([type=checkbox], [type=radio]), select {
     width: 100%; min-height: 3rem; padding: .5rem .875rem;
     background: var(--papel); border: 1px solid var(--suave); border-radius: .5rem;

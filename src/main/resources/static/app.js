@@ -16,6 +16,10 @@ document.addEventListener('submit', (evento) => {
 async function enviar(url, corpo) {
     try {
         const resposta = await fetch(url, { method: 'POST', body: corpo });
+        if (new URL(resposta.url).pathname.endsWith('/entrar')) {
+            location.assign(resposta.url); // a sessão terminou
+            return;
+        }
         const pagina = new DOMParser().parseFromString(await resposta.text(), 'text/html');
         const novo = pagina.querySelector('main');
         if (!novo) throw new Error('resposta inesperada');

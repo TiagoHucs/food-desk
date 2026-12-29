@@ -11,7 +11,7 @@
 </head>
 <body>
 <main th:replace="${conteudo}"></main>
-<nav class="abas" aria-label="Principal">
+<nav th:if="${aba != null}" class="abas" aria-label="Principal">
     <a th:href="@{/}" th:attr="aria-current=${aba == 'mesas'} ? 'page'">Mesas</a>
     <a th:href="@{/cardapio}" th:attr="aria-current=${aba == 'cardapio'} ? 'page'">Cardápio</a>
 </nav>

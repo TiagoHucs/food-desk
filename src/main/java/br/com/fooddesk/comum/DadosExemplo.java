@@ -3,34 +3,43 @@ package br.com.fooddesk.comum;
 import br.com.fooddesk.cardapio.Categoria;
 import br.com.fooddesk.cardapio.Produto;
 import br.com.fooddesk.cardapio.ProdutoRepository;
+import br.com.fooddesk.estabelecimento.EstabelecimentoService;
 import br.com.fooddesk.mesa.Mesa;
 import br.com.fooddesk.mesa.MesaRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.IntStream;
 
-/** Preenche um banco vazio com mesas e cardápio fictícios. Desligue em fooddesk.dados-exemplo. */
+/** Preenche o estabelecimento "teste", se vazio, com mesas e cardápio fictícios. Desligue em fooddesk.dados-exemplo. */
 @Component
 @ConditionalOnProperty("fooddesk.dados-exemplo")
 class DadosExemplo implements ApplicationRunner {
 
     private final MesaRepository mesas;
     private final ProdutoRepository produtos;
+    private final EstabelecimentoService estabelecimentos;
+    private final TransactionOperations transacao;
 
-    DadosExemplo(MesaRepository mesas, ProdutoRepository produtos) {
+    DadosExemplo(MesaRepository mesas, ProdutoRepository produtos, EstabelecimentoService estabelecimentos,
+                 TransactionOperations transacao) {
         this.mesas = mesas;
         this.produtos = produtos;
+        this.estabelecimentos = estabelecimentos;
+        this.transacao = transacao;
     }
 
     @Override
-    @Transactional
     public void run(ApplicationArguments args) {
+        estabelecimentos.executarComo("teste", () -> transacao.executeWithoutResult(t -> preencher()));
+    }
+
+    private void preencher() {
         if (mesas.count() > 0 || produtos.count() > 0) {
             return;
         }

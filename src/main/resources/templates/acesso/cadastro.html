@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Cadastrar estabelecimento', null, ~{::main})}">
+<body>
+<main>
+    <header class="topo">
+        <a class="voltar" th:href="@{/entrar}">Entrar</a>
+        <h1>Cadastrar estabelecimento</h1>
+    </header>
+
+    <form class="formulario" method="post" th:object="${form}" th:action="@{/cadastro}" novalidate>
+        <label for="nome">Nome do estabelecimento</label>
+        <input th:field="*{nome}" maxlength="60" autocomplete="username" aria-describedby="erro-nome">
+        <p class="campo-erro" id="erro-nome" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+
+        <label for="senha">Senha <small>(8 caracteres ou mais)</small></label>
+        <input type="password" th:field="*{senha}" autocomplete="new-password" aria-describedby="erro-senha">
+        <p class="campo-erro" id="erro-senha" th:if="${#fields.hasErrors('senha') or #fields.hasErrors('tamanhoAceito')}">
+            <span th:errors="*{senha}"></span> <span th:errors="*{tamanhoAceito}"></span>
+        </p>
+
+        <label for="confirmacao">Repita a senha</label>
+        <input type="password" th:field="*{confirmacao}" autocomplete="new-password" aria-describedby="erro-confirmacao">
+        <p class="campo-erro" id="erro-confirmacao" th:if="${#fields.hasErrors('confirmada')}" th:errors="*{confirmada}"></p>
+
+        <button class="botao">Cadastrar</button>
+    </form>
+</main>
+</body>
+</html>

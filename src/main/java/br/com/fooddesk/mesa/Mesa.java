@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import org.hibernate.annotations.TenantId;
 
 /** Mesas removidas ficam inativas, para que as comandas antigas continuem apontando para elas. */
 @Entity
@@ -12,6 +13,9 @@ public class Mesa {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @TenantId
+    private Long estabelecimentoId;
 
     private int numero;
 
